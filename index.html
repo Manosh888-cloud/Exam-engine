@@ -2276,6 +2276,19 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     state.chapterKey = chapterKey(data);
     var restored = progress ? applyProgress(progress) : false;
     if(state.shufQ || state.shufO || state.hideDup) applyShuffle();
+    /* flags made while practising this chapter inside a placement test are saved permanently as
+       "chapterKey:questionId"; bring them back so the chapter shows its own flags instead of none */
+    try{
+      var fm = getMeta(), fk = state.chapterKey;
+      if(fk && !fm.tests[fk]){
+        var have = {}, pref = fk + ":";
+        state.mcq.forEach(function(q){ have[q.id] = 1; });
+        Object.keys(fm.flags || {}).forEach(function(g){ if(g.indexOf(pref) === 0 && have[g.slice(pref.length)]) state.flagged[g.slice(pref.length)] = true; });
+        var whave = {};
+        state.written.forEach(function(w){ whave[w.id] = 1; });
+        Object.keys(fm.wflags || {}).forEach(function(g){ if(g.indexOf(pref) === 0 && whave[g.slice(pref.length)]) state.wflagged[g.slice(pref.length)] = true; });
+      }
+    }catch(e){}
     if(state.submitted && state.mcq.length) computeResults(state.mcq, state.answers, function(r){ state.lastResults = r; });   /* re-score AFTER the saved option order is restored */
     $("#startExamBtn").textContent = restored ? "Continue Exam" : "Start Exam";
 
@@ -4700,7 +4713,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     }, 500);
   }
   function lsSet(k, v){
-    mem[k] = v; rkCache = null;
+    mem[k] = v; rkCache = null; __solvedCache = null; __gradeCache = null;
     try{ planAutoRefresh(k); }catch(e){}
     try{ window.localStorage.setItem(STORE + k, v); return true; }catch(e){ return false; }
   }
@@ -6905,7 +6918,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     Object.keys(sg.by).forEach(function(k){ all = all.concat(sg.by[k]); });
     all = all.concat(sg.none);
     var t = sumStats(all);
-    var acc = t.answered ? Math.round(t.correct / t.answered * 100) : 0;
+    var acc = t.graded ? Math.round(t.correct / t.graded * 100) : 0;
     var prog = t.total ? Math.round(t.answered / t.total * 100) : 0;
     var due = dueCount();
     var ov = el("div", {class:"card"}, [el("span", {class:"eyebrow"}, ["Progress"]), el("h3", {}, ["My progress"])]);
@@ -6913,7 +6926,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     grid.appendChild(statBox(t.chapters, "Chapters", ""));
     grid.appendChild(statBox(t.answered + " / " + t.total, "MCQ answered", ""));
     grid.appendChild(statBox(t.total ? prog + "%" : "—", "Completed", ""));
-    grid.appendChild(statBox(t.answered ? acc + "%" : "—", "Accuracy", "correct"));
+    grid.appendChild(statBox(t.graded ? acc + "%" : "—", "Accuracy", "correct"));
     if(due) grid.appendChild(statBox(due, "Cards due", ""));
     ov.appendChild(grid);
     root.appendChild(ov);
@@ -6926,7 +6939,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     var row = function(key, label, items, idx){
       var s = sumStats(items);
       var pr = s.total ? Math.round(s.answered / s.total * 100) : 0;
-      var ac = s.answered ? Math.round(s.correct / s.answered * 100) : null;
+      var ac = s.graded ? Math.round(s.correct / s.graded * 100) : null;
       var icon = (key === "__none__") ? el("span", {}, ["📦"]) : el("span", {html:planetSvg(rankCalc(key).lvl, 26)});
       list.appendChild(el("button", {type:"button", class:"pf-subj", onclick:function(){ subjView = key; showScreen("subjects"); }}, [
         el("div", {class:"pf-row1"}, [
@@ -6985,19 +6998,101 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     if(pm && pm.length === q.options.length && !optionsReferToEachOther(q.options)) return pm[v] === q.correctIndex;
     return v === q.correctIndex;
   }
-  function chapterStats(e, key){
-    var m = (e.exam && e.exam.mcq) || [], a = (e.progress && e.progress.answers) || {}, ans = 0, ok = 0;
-    var pa = key ? (placementAnswers()[key] || {}) : {};
-    m.forEach(function(q){
-      var v = a[q.id];
-      if(typeof v === "number"){ ans++; if(answerIsRight(q, v, e.progress && e.progress.shufO)) ok++; }
-      else if(pa[q.id]){ ans++; if(pa[q.id].ok) ok++; }
+  /* ---- one shared "solved" set: exactly the distinct questions the planner counts ----
+     It merges the activity store (every question you have ever answered; placement-test ids already
+     carry their source chapter key), the current round of each chapter, saved placement tests and
+     archived rounds. Subject counts, chapter counts and planets all read this, so they agree with
+     the planner instead of only looking at the round that happens to be open now. */
+  var __solvedCache = null, __gradeCache = null;
+  function normQid(k, qid){
+    qid = String(qid == null ? "" : qid);
+    return (k && qid.indexOf(k + ":") === 0) ? qid.slice(k.length + 1) : qid;
+  }
+  function solvedMap(){
+    if(__solvedCache && Date.now() - __solvedCache.t < 400) return __solvedCache.v;
+    var meta = getMeta(), out = {};
+    function add(k, qid){
+      k = String(k || ""); qid = normQid(k, qid);
+      if(!k || !qid) return;
+      (out[k] = out[k] || {})[qid] = 1;
+    }
+    var a = null; try{ a = actLoad(); }catch(e){}
+    Object.keys((a && a.u) || {}).forEach(function(g){
+      var p = String(g).indexOf(":");
+      if(p > 0) add(g.slice(0, p), g.slice(p + 1));
     });
-    return { total:m.length, answered:ans, correct:ok, written:((e.exam && e.exam.written) || []).length };
+    chapterKeys().forEach(function(k){
+      var e = loadEntry(k); if(!e || !e.exam || meta.tests[k]) return;
+      var ans = (e.progress && e.progress.answers) || {};
+      Object.keys(ans).forEach(function(id){ if(typeof ans[id] === "number") add(k, id); });
+    });
+    var pa = placementAnswers();
+    Object.keys(pa).forEach(function(k){ Object.keys(pa[k] || {}).forEach(function(qid){ add(k, qid); }); });
+    Object.keys(meta.arch || {}).forEach(function(k){
+      var isT = !!meta.tests[k];
+      (meta.arch[k] || []).forEach(function(r){
+        var ans = (r && r.answers) || {};
+        Object.keys(ans).forEach(function(id){
+          if(typeof ans[id] !== "number") return;
+          var gid = String(id);
+          if(isT && gid.indexOf(":") > 0) add(gid.slice(0, gid.indexOf(":")), gid.slice(gid.indexOf(":") + 1));
+          else add(k, gid);
+        });
+      });
+    });
+    __solvedCache = { t:Date.now(), v:out }; return out;
+  }
+  /* best known grade per solved question: correct anywhere wins */
+  function gradesMap(){
+    if(__gradeCache && Date.now() - __gradeCache.t < 400) return __gradeCache.v;
+    var meta = getMeta(), out = {};
+    function put(k, qid, ok){
+      k = String(k || ""); qid = normQid(k, qid);
+      if(!k || !qid) return;
+      var g = (out[k] = out[k] || {});
+      g[qid] = (qid in g) ? (!!g[qid] || !!ok) : !!ok;
+    }
+    chapterKeys().forEach(function(k){
+      var e = loadEntry(k); if(!e || !e.exam || meta.tests[k]) return;
+      var ans = (e.progress && e.progress.answers) || {};
+      (e.exam.mcq || []).forEach(function(q){
+        var v = ans[q.id];
+        if(typeof v === "number") put(k, q.id, answerIsRight(q, v, e.progress && e.progress.shufO));
+      });
+    });
+    var pa = placementAnswers();
+    Object.keys(pa).forEach(function(k){ Object.keys(pa[k] || {}).forEach(function(qid){ put(k, qid, pa[k][qid].ok); }); });
+    Object.keys(meta.arch || {}).forEach(function(k){
+      var isT = !!meta.tests[k];
+      (meta.arch[k] || []).forEach(function(r){
+        var ans = (r && r.answers) || {};
+        Object.keys(ans).forEach(function(id){
+          if(typeof ans[id] !== "number") return;
+          var gid = String(id), ck = k, qid = gid;
+          if(isT && gid.indexOf(":") > 0){ ck = gid.slice(0, gid.indexOf(":")); qid = gid.slice(gid.indexOf(":") + 1); }
+          var e2 = loadEntry(ck), q = e2 && (e2.exam.mcq || []).filter(function(x){ return x.id === qid; })[0];
+          if(q) put(ck, qid, answerIsRight(q, ans[id], r.shufO));
+        });
+      });
+    });
+    __gradeCache = { t:Date.now(), v:out }; return out;
+  }
+  function chapterStats(e, key){
+    var m = (e.exam && e.exam.mcq) || [], ans = 0, ok = 0, known = 0;
+    var isT = !!(key && getMeta().tests[key]);
+    var a = (e.progress && e.progress.answers) || {}, sm = key ? (solvedMap()[key] || {}) : {}, gm = key ? (gradesMap()[key] || {}) : {};
+    m.forEach(function(q){
+      var v = a[q.id], solved = !!sm[q.id] || (isT && typeof v === "number");
+      if(!solved) return;
+      ans++;
+      if(Object.prototype.hasOwnProperty.call(gm, q.id)){ known++; if(gm[q.id]) ok++; }
+      else if(isT && typeof v === "number" && answerIsRight(q, v, e.progress && e.progress.shufO)){ known++; ok++; }
+    });
+    return { total:m.length, answered:ans, correct:ok, graded:known, written:((e.exam && e.exam.written) || []).length };
   }
   function sumStats(items){
-    var s = { chapters:items.length, total:0, answered:0, correct:0, written:0 };
-    items.forEach(function(it){ var c = chapterStats(it.entry, it.key); s.total += c.total; s.answered += c.answered; s.correct += c.correct; s.written += c.written; });
+    var s = { chapters:items.length, total:0, answered:0, correct:0, graded:0, written:0 };
+    items.forEach(function(it){ var c = chapterStats(it.entry, it.key); s.total += c.total; s.answered += c.answered; s.correct += c.correct; s.graded += c.graded; s.written += c.written; });
     return s;
   }
   function subjectGroups(){
@@ -7101,11 +7196,12 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     root.appendChild(tpCard);
     root.appendChild(tool); root.appendChild(grid);
     function cardFor(x, hits){
-      var s2 = x.s, pct = s2.total ? Math.round(s2.correct / s2.total * 100) : 0;
+      var s2 = x.s, pct = s2.total ? Math.round(s2.answered / s2.total * 100) : 0;
+      var acc2 = s2.graded ? Math.round(s2.correct / s2.graded * 100) : null;
       var kids = [
         el("div", {class:"sc-meta"}, [s2.chapters + " chapter" + (s2.chapters === 1 ? "" : "s") + " · " + s2.total + " MCQ" + (s2.written ? " · " + s2.written + " written" : "")]),
         el("div", {class:"sc-bar"}, [el("i", {style:"width:" + pct + "%;"})]),
-        el("div", {class:"sc-meta"}, [s2.answered ? pct + "% correct · " + s2.answered + "/" + s2.total + " answered" : "Not started"])
+        el("div", {class:"sc-meta"}, [s2.answered ? (acc2 === null ? "—" : acc2 + "% correct") + " · " + s2.answered + "/" + s2.total + " answered" : "Not started"])
       ];
       if(hits && hits.length){
         var mt = el("div", {class:"sc-hits"});
@@ -7162,7 +7258,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
   function renderSubjectDetail(root, sg){
     var key = subjView, label = key === "__none__" ? "No subject" : key;
     var items = key === "__none__" ? sg.none : (sg.by[key] || []);
-    var s = sumStats(items), pct = s.total ? Math.round(s.correct / s.total * 100) : 0;
+    var s = sumStats(items), pct = s.graded ? Math.round(s.correct / s.graded * 100) : 0;
     var head = el("div", {class:"card"}, [
       el("button", {type:"button", class:"btn ghost small-btn", onclick:function(){ subjView = null; renderSubjects(); }}, ["← All subjects"]),
       el("h2", {style:"margin-top:12px;", dir:"auto"}, [(key === "__none__" ? "📦" : subjIcon(label)) + " " + label])
@@ -7171,7 +7267,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     grid.appendChild(statBox(s.chapters, "Chapters", ""));
     grid.appendChild(statBox(s.total, "MCQ", ""));
     grid.appendChild(statBox(s.answered, "Answered", ""));
-    grid.appendChild(statBox(s.answered ? pct + "%" : "—", "Correct", "correct"));
+    grid.appendChild(statBox(s.graded ? pct + "%" : "—", "Correct", "correct"));
     head.appendChild(grid);
     var go = function(fn){
       return function(){ gameSrc = key === "__none__" ? "__none__" : key; fn(); };
@@ -7200,7 +7296,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
       return el("div", {class:"saved-row", "data-q":String(it.entry.exam.examTitle || "Untitled chapter").toLowerCase(), "data-st":cst, "data-t":tOf(it), "data-s":sOf(it)}, [
         el("div", {style:"min-width:0;"}, [
           el("div", {style:"font-weight:700;", dir:"auto"}, [it.entry.exam.examTitle || "Untitled chapter"]),
-          el("div", {class:"small muted"}, [c.total + " MCQ · " + c.written + " written · " + (c.answered ? Math.round(c.correct / Math.max(1, c.total) * 100) + "% correct" : "not started")])
+          el("div", {class:"small muted"}, [c.total + " MCQ · " + c.written + " written · " + (c.answered ? (c.graded ? Math.round(c.correct / c.graded * 100) : "—") + "% correct · " + c.answered + " answered" : "not started")])
         ]),
         el("button", {type:"button", class:"btn small-btn", onclick:function(){ openWithOptions(it.key); }}, ["Open"])
       ]);
@@ -7818,22 +7914,15 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
   var rkCache = null;
   function rankData(){
     if(rkCache) return rkCache;
-    var meta = getMeta(), all = { N:0, set:{}, valid:{} }, out = { "__all__":all }, tests = [];
+    var meta = getMeta(), all = { N:0, set:{}, valid:{} }, out = { "__all__":all }, solved = solvedMap();
     chapterKeys().forEach(function(k){
-      var e = loadEntry(k); if(!e || !e.exam) return;
-      var a = (e.progress && e.progress.answers) || {};
-      if(meta.tests[k]){ tests.push(a); return; }
+      var e = loadEntry(k); if(!e || !e.exam || meta.tests[k]) return;
       var sj = meta.map[k], targets = [all];
       if(sj && meta.subjects.indexOf(sj) >= 0){ if(!out[sj]) out[sj] = { N:0, set:{}, valid:{} }; targets.push(out[sj]); }
+      var sm = solved[k] || {};
       (e.exam.mcq || []).forEach(function(q){
         var key = k + ":" + q.id;
-        targets.forEach(function(t){ t.N++; t.valid[key] = 1; if(typeof a[q.id] === "number") t.set[key] = 1; });
-      });
-    });
-    tests.forEach(function(a){
-      Object.keys(a).forEach(function(id){
-        if(typeof a[id] !== "number") return;
-        Object.keys(out).forEach(function(sj){ if(out[sj].valid[id]) out[sj].set[id] = 1; });
+        targets.forEach(function(t){ t.N++; t.valid[key] = 1; if(sm[q.id]) t.set[key] = 1; });
       });
     });
     var res = {}, pruned = false;
@@ -8710,7 +8799,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     Object.keys(ans).forEach(function(id){ if(typeof ans[id] === "number") n++; });
     if(!n && !pr.submitted) return null;
     var m = getMeta(), old = (m.arch && m.arch[key]) || [];
-    return old.slice(-9).concat([{ t:Date.now(), answered:n, submitted:!!pr.submitted, answers:ans, flagged:pr.flagged || {} }]);
+    return old.slice(-9).concat([{ t:Date.now(), answered:n, submitted:!!pr.submitted, answers:ans, shufO:pr.shufO || null, flagged:pr.flagged || {} }]);
   }
   function archiveRoundAfter(key, arr){
     if(!arr) return;
