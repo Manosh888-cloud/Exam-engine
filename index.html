@@ -174,6 +174,7 @@
   .progress-text{font-size:.8rem;color:var(--gray-text);margin-top:4px;display:flex;justify-content:space-between;}
 
   .q-nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;}
+  .rv-palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:10px;}
   .q-nav-btn{
     width:38px;height:36px;border-radius:6px;border:1px solid var(--gray-3);
     background:#fff;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--ink);
@@ -1423,6 +1424,49 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
   .q-edit-btn{position:absolute;top:6px;right:8px;border:0;background:transparent;font-size:.72rem;line-height:1;padding:4px;opacity:.22;cursor:pointer;color:inherit;}
   .q-edit-btn:hover,.q-edit-btn:focus{opacity:.8;}
   .live-wrong{font-weight:700;color:#c0392b;}
+  /* ===== Mannon · study orbit (Pomodoro · rooms · league · avatar) ===== */
+  .hub-card{margin-top:14px;}
+  .hub-top{display:flex;gap:14px;align-items:center;}
+  .hub-ava{width:66px;height:66px;flex:none;border-radius:50%;overflow:hidden;padding:0;border:2px solid var(--gold);background:#1b2340;cursor:pointer;}
+  .hub-ava .chibi,.shop-preview .chibi,.shop-thumb .chibi{width:100%;height:100%;display:block;}
+  .chibi{display:block;width:100%;height:100%;}
+  .hub-id{min-width:0;}
+  .hub-id h3{margin:2px 0 6px;}
+  .hub-pills{display:flex;gap:6px;flex-wrap:wrap;}
+  .hub-pill{font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--gray-1);border:1px solid var(--line);white-space:nowrap;}
+  .pomo{display:flex;gap:16px;align-items:center;margin-top:14px;padding:14px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(217,169,63,.14),rgba(74,99,231,.10));border:1px solid var(--line);}
+  .pomo-ring{position:relative;width:104px;height:104px;flex:none;}
+  .pomo-ring svg{width:100%;height:100%;display:block;}
+  .pomo-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 1.15rem "Figtree","Segoe UI",sans-serif;letter-spacing:.02em;}
+  .pomo-side{min-width:0;flex:1;}
+  .hub-big{font:800 1.35rem "Figtree","Segoe UI",sans-serif;color:var(--gold-text,#b78a2e);}
+  .hub-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .hub-input{flex:1;min-width:140px;}
+  .hub-modal{max-width:520px;width:calc(100vw - 32px);}
+  .hub-body{max-height:70vh;overflow:auto;}
+  .lb-list{display:grid;gap:6px;margin:10px 0;}
+  .lb-row{display:grid;grid-template-columns:26px 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--gray-1);border:1px solid var(--line);font-size:.88rem;}
+  .lb-row.me{border-color:var(--gold);background:rgba(217,169,63,.14);}
+  .lb-pos{font-weight:800;color:var(--gray-text);}
+  .lb-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lb-score{font-weight:800;}
+  .shop-top{display:flex;gap:14px;align-items:center;margin-bottom:10px;}
+  .shop-preview{width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden;border:2px solid var(--gold);}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:6px 0 12px;}
+  .shop-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:var(--gray-1);cursor:pointer;}
+  .shop-item.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,169,63,.2);}
+  .shop-thumb{width:52px;height:52px;border-radius:50%;overflow:hidden;display:block;}
+  .shop-name{font-size:.72rem;font-weight:700;text-align:center;line-height:1.2;}
+  .shop-price{font-size:.68rem;color:var(--gray-text);font-weight:700;}
+  .sw-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+  .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;}
+  .sw.on{box-shadow:0 0 0 2px var(--gold);border-color:var(--white);}
+  .room-code{font:800 1.4rem "Figtree","Segoe UI",sans-serif;letter-spacing:.2em;color:var(--gold-text,#b78a2e);}
+  .room-clock{font:800 1.3rem "Figtree","Segoe UI",sans-serif;}
+  .room-people{display:grid;gap:6px;margin-top:6px;}
+  .room-person{display:flex;gap:8px;align-items:center;font-size:.88rem;}
+  .room-dot{width:8px;height:8px;border-radius:50%;background:#13935c;flex:none;}
+  @media (max-width:430px){ .pomo{flex-direction:column;align-items:stretch;} .pomo-ring{align-self:center;} }
 </style>
 </head>
 <body>
@@ -3945,9 +3989,10 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
       ]));
     }
 
-    var pqNow = !!s.pq && !s.submitted;
+    /* v-new: practice works one question at a time, exactly like the exam room, instead of one long page */
+    var oneQ = !s.submitted;
     s.ids.forEach(function(id, idx){
-      if(pqNow && idx !== s.cur) return;
+      if(oneQ && idx !== s.cur) return;
       var q = getQ(id);
       if(!q) return;
       var container = el("div", {class:"card review-item"});
@@ -3957,8 +4002,19 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
         var bc = rr.status === "correct" ? "correct" : (rr.status === "incorrect" ? "incorrect" : "unanswered");
         headRight.push(el("span", {class:"badge " + bc}, [rr.status]));
       }
+      var flagBtn = el("button", {type:"button", class:"btn ghost small-btn"}, [state.flagged[id] ? "🚩 Flagged" : "⚑ Flag"]);
+      if(state.flagged[id]) flagBtn.classList.add("active");
+      (function(id2){
+        flagBtn.addEventListener("click", function(){
+          state.flagged[id2] = !state.flagged[id2];
+          if(state.flagged[id2]){ flagHarvest(); srEnroll("m", id2); }
+          else { flagRemove("m", id2); var c2 = state.sr[srKey("m", id2)]; if(c2 && c2.reps === 0) srRemove("m", id2); }
+          updateDueUI(); renderReviewSession();
+        });
+      })(id);
+      headRight.push(flagBtn);
       container.appendChild(el("div", {class:"flex-between"}, [
-        el("div", {class:"q-index"}, ["Practice " + (idx+1) + " of " + s.ids.length]),
+        el("div", {class:"q-index"}, ["Question " + (idx+1) + " of " + s.ids.length]),
         el("div", {class:"badges"}, headRight)
       ]));
       container.appendChild(el("div", {class:"q-text", style:"font-size:1rem;"}, [q.question]));
@@ -3966,8 +4022,8 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
       container.appendChild(noteWidget(id));
 
       var chosen = s.answers[id];
-      var revealQ = pqNow && s.tmode === "qshow" && s.qPhase === "rev";
-      var lockQ = (!s.submitted && !pqNow && s.instant && chosen !== null && chosen !== undefined) || revealQ;
+      var revealQ = oneQ && s.tmode === "qshow" && s.qPhase === "rev";
+      var lockQ = (!s.submitted && s.instant && chosen !== null && chosen !== undefined) || revealQ;
       (s.order[id] || q.options.map(function(_, i){ return i; })).forEach(function(i, pos){
         var opt = q.options[i];
         var extra = "";
@@ -3981,7 +4037,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
           (function(){
             var attrs = { type:"radio", name:"review-" + id,
               onchange:function(){ s.answers[id] = i; renderReviewSession(); } };
-            if(s.submitted || lockQ || (pqNow && s.locked[id])) attrs.disabled = "disabled";
+            if(s.submitted || lockQ || (oneQ && s.locked[id])) attrs.disabled = "disabled";
             return el("input", attrs);
           })(),
           el("span", {}, [ el("span", {class:"opt-letter"}, [letterFor(pos) + "."]), " " + opt ])
@@ -4006,14 +4062,37 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
       list.appendChild(container);
     });
 
-    if(pqNow){
+    if(oneQ){
       var lastQ = s.cur >= s.ids.length - 1;
       var nlabel = (s.tmode === "qshow" && s.qPhase === "ans") ? "Show answer ✓" : (lastQ ? "Finish ✓" : "Next \u2192");
+      var prevBtn = el("button", {type:"button", class:"btn ghost", onclick:function(){
+        if(s.pq || s.cur === 0) return;
+        s.cur--; s.qPhase = "ans"; renderReviewSession();
+      }}, ["\u2190 Previous"]);
+      if(s.pq || s.cur === 0) prevBtn.disabled = true;
       list.appendChild(el("div", {class:"btn-row"}, [
+        prevBtn,
         el("button", {type:"button", class:"btn", onclick:function(){
+          if(!s.pq){
+            if(oneQ && s.cur >= s.ids.length - 1){ $("#submitReviewBtn").click(); return; }
+            s.cur++; s.qPhase = "ans"; renderReviewSession(); return;
+          }
           if(rvStep(false) === "submit") $("#submitReviewBtn").click(); else renderReviewSession();
         }}, [nlabel])
       ]));
+      /* question map, the same idea as the exam room's grid */
+      var pal = el("div", {class:"rv-palette"});
+      s.ids.forEach(function(pid, pidx){
+        var pa = s.answers[pid];
+        var pcls = "q-nav-btn" + (pa !== null && pa !== undefined ? " answered" : "") + (pidx === s.cur ? " current" : "");
+        var pb = el("button", {type:"button", class:pcls, title:"Question " + (pidx+1), onclick:function(){
+          if(s.pq && pidx < s.cur) return;
+          s.cur = pidx; s.qPhase = "ans"; renderReviewSession();
+        }}, [String(pidx+1)]);
+        if(s.pq && pidx < s.cur) pb.disabled = true;
+        pal.appendChild(pb);
+      });
+      list.appendChild(pal);
     }
     var wrongLeft = s.submitted && s.results && (s.results.incorrect + s.results.unanswered) > 0;
     showReviewButtons({ submit:!s.submitted, again:s.submitted, wrongOnly:wrongLeft, back:true });
@@ -5100,11 +5179,13 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     dirtyBackup = false; lastBackupAt = Date.now(); updateStatus();
   }
   var urgentDismissed = false;
+  try{ if(localStorage.getItem("examEngine:backup:dismissed") === "1") urgentDismissed = true; }catch(e){}
   function renderBackupUI(){
     var linked = !!(fileHandle && filePerm);
     var mode = "";
     if(!durable() && !urgentDismissed) mode = "urgent";
-    else if(fileHandle && !filePerm && !reconnectDismissed) mode = "reconnect";
+    /* Auto-save permission can only be granted again by a real click, so a “Reconnect” banner on
+       every launch is just noise. The Reconnect button stays available under Save & backup. */
     if(typeof sy !== "undefined" && sy && sy.user) mode = "";
 
     $("#linkFileBtn").style.display = (FS_OK && !fileHandle) ? "" : "none";
@@ -5151,7 +5232,7 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
       r.readAsText(f);
     });
   })();
-  $("#backupBarDismiss").addEventListener("click", function(){ lastBackupAt = Date.now(); reconnectDismissed = true; urgentDismissed = true; renderBackupUI(); });
+  $("#backupBarDismiss").addEventListener("click", function(){ lastBackupAt = Date.now(); reconnectDismissed = true; urgentDismissed = true; try{ localStorage.setItem("examEngine:backup:dismissed", "1"); }catch(e){} renderBackupUI(); });
   window.addEventListener("beforeunload", function(e){
     if(saveTried && !durable()){ e.preventDefault(); e.returnValue = ""; }
   });
@@ -6185,10 +6266,12 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
   var OPT_REF_ANY = /^\s*(both|neither|all|none|either)\.?\s*$|(all|none|both|neither|any|either)\s+(of\s+)?(the\s+)?(above|below|following|these|them)|all\s+answers|none\s+of\s+these|كل\s+ما\s+سبق|جميع\s+ما\s+سبق|لا\s+شيء\s+مما|كل\s+ما\s+ذكر|جميع\s+ما\s+ذكر|كل\s+الإجابات|جميع\s+الإجابات|كلاهما|كلتاهما|لا\s+أحد\s+مما|كل\s+ما\s+سبق/i;
   var OPT_REF_COMBO = /^\s*(both\s+|either\s+|only\s+|neither\s+)?\(?[A-E1-5]\)?\.?(\s*(,|&|\+|\/|and|or|nor|و|أو|،)\s*\(?[A-E1-5]\)?\.?)+(\s+(only|are\s+correct|is\s+correct|correct|فقط))?\.?\s*$/i;
   var OPT_REF_ONLY = /^\s*(only\s+\(?[A-E]\)?|\(?[A-E]\)?\s+(only|فقط))\.?\s*$/i;
+  /* Arabic single-letter references, e.g. “أ و ب”, “(أ) أو (ب)” */
+  var OPT_REF_AR = /^\s*\(?[\u0621-\u064A]\)?\s*(و|أو|او|،)\s*\(?[\u0621-\u064A]\)?\s*$/;
   function optionsReferToEachOther(opts){
     return (opts || []).some(function(o){
       var t = String(o || "");
-      return OPT_REF_ANY.test(t) || OPT_REF_COMBO.test(t) || OPT_REF_ONLY.test(t);
+      return OPT_REF_ANY.test(t) || OPT_REF_COMBO.test(t) || OPT_REF_ONLY.test(t) || OPT_REF_AR.test(t);
     });
   }
   function randPerm(n){
@@ -6196,6 +6279,9 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     return shuffleArr(a);
   }
   function permutedQ(q, perm){
+    /* never reorder a question whose options point at each other (“A & B”, “all of the above”…),
+       otherwise the letters printed in the option stop matching the letters it names */
+    if(optionsReferToEachOther(q.options)) return q;
     var c = {}; Object.keys(q).forEach(function(k){ c[k] = q[k]; });
     c.options = perm.map(function(i){ return q.options[i]; });
     c.correctIndex = perm.indexOf(q.correctIndex);
@@ -6210,6 +6296,8 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
     else base.forEach(function(q){ if(order.indexOf(q.id) < 0) order.push(q.id); });
     state.mcq = order.map(function(id){
       var q = byId[id], pm = state.shufO && state.shufO[id];
+      /* drop stale permutations saved before an option was edited into “A & B” style text */
+      if(pm && optionsReferToEachOther(q.options)){ delete state.shufO[id]; pm = null; }
       return (pm && pm.length === q.options.length) ? permutedQ(q, pm) : q;
     });
   }
@@ -10205,9 +10293,13 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
   }
   /* ---- first-run sign-in page ---- */
   function syGate(){
-    var skip = null;
+    var skip = null, returning = false;
     try{ skip = localStorage.getItem("examEngine:sync:skip"); }catch(e){}
     if(skip || sy.user || document.getElementById("syncGate")) return;
+    /* A student who already has work on this device must never be held behind a sign-in /
+       “Connecting…” screen. The gate is first-visit onboarding only. */
+    try{ returning = !!(getMeta().user || lsGet("ord") || lsGet("last") || lsGet("act")); }catch(e){ returning = false; }
+    if(returning) return;
     var tryShow = function(){
       if(sy.user || document.getElementById("syncGate")) return;
       var g = document.createElement("div");
@@ -10226,6 +10318,11 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
       document.body.appendChild(g);
       document.getElementById("sgGo").addEventListener("click", syLoginClick);
       document.getElementById("sgSkip").addEventListener("click", function(){ try{ localStorage.setItem("examEngine:sync:skip", "1"); }catch(e){} g.remove(); });
+      /* never trap the app behind the overlay: it closes itself, or on a tap outside / Escape */
+      var killGate = function(){ var x = document.getElementById("syncGate"); if(x) x.remove(); };
+      setTimeout(killGate, 12000);
+      g.addEventListener("click", function(e){ if(e.target === g) killGate(); });
+      document.addEventListener("keydown", function onGateKey(e){ if(e.key === "Escape"){ document.removeEventListener("keydown", onGateKey); killGate(); } });
       syPaint();
     };
     tryShow();
@@ -10315,6 +10412,534 @@ html:root:root #syncBtn.g-chip .gc-face.gc-g{background:#fff;}
   syPaint();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   setTimeout(syInit, 50);
+
+  /* =====================================================
+     MANNON · STUDY ORBIT
+     Pomodoro · live study rooms · daily league · chibi avatar + coin shop
+     All state lives in meta / act, so it syncs and backs up like everything else.
+  ===================================================== */
+  (function(){
+    "use strict";
+
+    /* ---------- helpers ---------- */
+    function hubMeta(){
+      var m = getMeta();
+      if(typeof m.coins !== "number" || !isFinite(m.coins)) m.coins = 0;
+      if(!m.av || typeof m.av !== "object" || Array.isArray(m.av)) m.av = {};
+      var av = m.av;
+      if(typeof av.skin !== "string") av.skin = "#f0c9a4";
+      if(typeof av.hair !== "string") av.hair = "h1";
+      if(typeof av.hairC !== "string") av.hairC = "#2b2b2b";
+      if(typeof av.outfit !== "string") av.outfit = "o1";
+      if(typeof av.outfitC !== "string") av.outfitC = "#4a63e7";
+      if(typeof av.acc !== "string") av.acc = "";
+      if(!Array.isArray(m.owned)) m.owned = [];
+      ["h1", "o1"].forEach(function(k){ if(m.owned.indexOf(k) < 0) m.owned.push(k); });
+      if(!m.study || typeof m.study !== "object" || Array.isArray(m.study)) m.study = {};
+      return m;
+    }
+    function shade(hex, amt){
+      var h = String(hex || "").replace("#", "");
+      if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+      if(!/^[0-9a-f]{6}$/i.test(h)) return hex;
+      var n = parseInt(h, 16), r = (n >> 16) + amt, g = ((n >> 8) & 255) + amt, b = (n & 255) + amt;
+      r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+    function coinsAdd(n){
+      var m = hubMeta(), dk = dayKey();
+      if(m.coinDay !== dk){ m.coinDay = dk; m.coinDayN = 0; }
+      /* daily cap: study earns coins, but no single day can mint more than 400 */
+      var room = Math.max(0, 400 - (m.coinDayN || 0));
+      n = Math.max(0, Math.min(Math.round(n), room));
+      m.coins = Math.max(0, (m.coins || 0) + n);
+      m.coinDayN = (m.coinDayN || 0) + n;
+      setMeta(m);
+      return n;
+    }
+    function studyMinutes(mins){
+      var a = actLoad(), dk = dayKey(), d = a.days[dk] || (a.days[dk] = { n:0, c:0, ms:0 });
+      var cap = 12 * 3600000;                               /* a day cannot hold more than 12h of study */
+      d.ms = Math.max(0, Math.min(cap, (+d.ms || 0) + Math.round(mins * 60000)));
+      actSave(a);
+    }
+    function todayStats(){
+      var d = actLoad().days[dayKey()] || {};
+      return { min:Math.round((+d.ms || 0) / 60000), right:+d.c || 0, n:+d.n || 0 };
+    }
+    function dayScore(){ var s = todayStats(); return Math.min(3000, s.min + s.right * 2); }
+
+    /* ---------- layered 2D chibi (pure SVG layers: body, hair, outfit, accessory) ---------- */
+    var HAIR = {
+      h1:{ n:"Short crop", back:function(){ return ""; },
+           front:function(c){ return '<path d="M29.5 43c-1-13 8-22 20.5-22s21.5 9 20.5 22c-1.4-9-8-14-20.5-14s-19.1 5-20.5 14z" fill="' + c + '"/>'; } },
+      h2:{ n:"Long waves", back:function(c){ return '<path d="M25 46c0-16 11-26 25-26s25 10 25 26v30c0 4-3 6-6 6H31c-3 0-6-2-6-6z" fill="' + c + '"/>'; },
+           front:function(c){ return '<path d="M29 42c0-12 9-21 21-21s21 9 21 21c-2-8-9-12-21-12s-19 4-21 12z" fill="' + shade(c, 14) + '"/>'; } },
+      h3:{ n:"Top bun", back:function(c){ return '<circle cx="50" cy="19" r="9" fill="' + c + '"/>'; },
+           front:function(c){ return '<path d="M29.5 43c-1-13 8-22 20.5-22s21.5 9 20.5 22c-1.4-9-8-14-20.5-14s-19.1 5-20.5 14z" fill="' + c + '"/>'; } },
+      h4:{ n:"Curls", back:function(c){ return '<g fill="' + c + '"><circle cx="33" cy="31" r="10"/><circle cx="50" cy="23" r="11"/><circle cx="67" cy="31" r="10"/><circle cx="28" cy="44" r="7"/><circle cx="72" cy="44" r="7"/></g>'; },
+           front:function(c){ return '<path d="M31 42c1-10 8-16 19-16s18 6 19 16c-3-6-9-9-19-9s-16 3-19 9z" fill="' + c + '"/>'; } },
+      h5:{ n:"Ponytail", back:function(c){ return '<path d="M68 34c8 4 10 14 8 24-1 6-4 9-8 9 3-11 2-22-6-29z" fill="' + c + '"/>'; },
+           front:function(c){ return '<path d="M29.5 43c-1-13 8-22 20.5-22s21.5 9 20.5 22c-2-9-8-14-20.5-14s-18.5 5-20.5 14z" fill="' + c + '"/>'; } }
+    };
+    var OUTFIT = {
+      o1:{ n:"Hoodie", extra:function(c){ return '<path d="M43 66c2 3 5 4 7 4s5-1 7-4" fill="none" stroke="' + shade(c, -30) + '" stroke-width="1.6"/><circle cx="45" cy="77" r="1.1" fill="' + shade(c, 30) + '"/><circle cx="55" cy="77" r="1.1" fill="' + shade(c, 30) + '"/>'; } },
+      o2:{ n:"Scrubs", extra:function(c){ return '<path d="M44 64l6 7 6-7" fill="none" stroke="#eef2f8" stroke-width="2"/><circle cx="62" cy="76" r="1.6" fill="#eef2f8"/>'; } },
+      o3:{ n:"White coat", extra:function(c){ return '<path d="M38 64l12 11 12-11" fill="none" stroke="#dfe6f2" stroke-width="2"/><path d="M50 78v13" stroke="#dfe6f2" stroke-width="1.2"/><path d="M57 76c6 1 6 8 0 9" fill="none" stroke="#8a94a0" stroke-width="1.5"/><circle cx="57" cy="79" r="1.3" fill="#8a94a0"/>'; } },
+      o4:{ n:"Sweater", extra:function(c){ return '<path d="M35 73h30M35 79h30" stroke="' + shade(c, -22) + '" stroke-width="1.4"/>'; } }
+    };
+    var ACC = {
+      a1:function(){ return '<g fill="none" stroke="#2b2b2b" stroke-width="1.5"><rect x="34" y="42.5" width="13" height="9" rx="3.2"/><rect x="53" y="42.5" width="13" height="9" rx="3.2"/><path d="M47 46.5h6"/></g>'; },
+      a2:function(){ return '<path d="M40 66c0 10 5 15 10 15s10-5 10-15" fill="none" stroke="#8a94a0" stroke-width="2"/><circle cx="50" cy="84" r="3" fill="#8a94a0"/>'; },
+      a3:function(){ return '<path d="M31 36c0-11 8-18 19-18s19 7 19 18z" fill="#2e3a5c"/><path d="M69 36h7c2 0 3 2 3 4s-1 4-3 4h-7z" fill="#2e3a5c"/>'; },
+      a4:function(){ return '<path d="M30 45c0-12 9-20 20-20s20 8 20 20" fill="none" stroke="#2b2b2b" stroke-width="3"/><rect x="23" y="42" width="8" height="14" rx="4" fill="#2b2b2b"/><rect x="69" y="42" width="8" height="14" rx="4" fill="#2b2b2b"/>'; }
+    };
+    var avSeq = 0;
+    function chibiSVG(av, uid){
+      av = av || {};
+      var skin = av.skin || "#f0c9a4", hc = av.hairC || "#2b2b2b", oc = av.outfitC || "#4a63e7";
+      var hair = HAIR[av.hair] || HAIR.h1, out = OUTFIT[av.outfit] || OUTFIT.o1, acc = ACC[av.acc];
+      uid = uid || ("c" + (++avSeq));
+      return '<svg viewBox="0 0 100 100" class="chibi" role="img" aria-label="Your avatar">' +
+        '<defs><clipPath id="' + uid + 'k"><circle cx="50" cy="50" r="47"/></clipPath>' +
+        '<linearGradient id="' + uid + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#31406f"/><stop offset="1" stop-color="#1a2240"/></linearGradient></defs>' +
+        '<circle cx="50" cy="50" r="47" fill="url(#' + uid + 'g)"/>' +
+        '<g clip-path="url(#' + uid + 'k)">' +
+          '<circle cx="24" cy="24" r="1.5" fill="#f6e2a6" opacity=".85"/><circle cx="77" cy="29" r="1" fill="#f6e2a6" opacity=".6"/><circle cx="70" cy="14" r="1.2" fill="#fff" opacity=".5"/><circle cx="16" cy="52" r=".9" fill="#fff" opacity=".45"/>' +
+          '<ellipse cx="50" cy="93" rx="30" ry="9" fill="#0e1428" opacity=".5"/>' +
+          hair.back(hc) +
+          '<path d="M33 78c2-10 8-15 17-15s15 5 17 15l4 20H29z" fill="' + oc + '"/>' +
+          out.extra(oc) +
+          '<rect x="45" y="60" width="10" height="10" rx="4" fill="' + shade(skin, -14) + '"/>' +
+          '<ellipse cx="50" cy="45" rx="20.5" ry="21" fill="' + skin + '"/>' +
+          '<ellipse cx="29.6" cy="46" rx="3.4" ry="4.4" fill="' + skin + '"/><ellipse cx="70.4" cy="46" rx="3.4" ry="4.4" fill="' + skin + '"/>' +
+          hair.front(hc) +
+          '<ellipse cx="42.5" cy="47" rx="2.6" ry="3.3" fill="#2a2438"/><ellipse cx="57.5" cy="47" rx="2.6" ry="3.3" fill="#2a2438"/>' +
+          '<circle cx="43.5" cy="45.8" r=".9" fill="#fff" opacity=".9"/><circle cx="58.5" cy="45.8" r=".9" fill="#fff" opacity=".9"/>' +
+          '<path d="M47 55q3 2.6 6 0" fill="none" stroke="#8a5b4b" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<ellipse cx="36.5" cy="52.5" rx="3" ry="1.8" fill="#f0a08c" opacity=".4"/><ellipse cx="63.5" cy="52.5" rx="3" ry="1.8" fill="#f0a08c" opacity=".4"/>' +
+          (acc ? acc() : "") +
+        '</g></svg>';
+    }
+    function chibiAvatar(m, uid){ return chibiSVG((m || hubMeta()).av, uid); }
+    /* every avatar slot in the app now renders the layered chibi when there is no photo */
+    var _avatarFill = avatarFill;
+    avatarFill = function(node){
+      var m = hubMeta();
+      if(m.avatar){ node.style.backgroundImage = "url(" + m.avatar + ")"; node.innerHTML = ""; return; }
+      node.style.backgroundImage = "";
+      node.innerHTML = chibiAvatar(m);
+    };
+    refreshAvatars = function(){ $all("[data-avatar]").forEach(avatarFill); };
+
+    /* ---------- shop catalogue ---------- */
+    var SHOP = {
+      hair:[
+        { id:"h1", n:"Short crop", p:0 }, { id:"h2", n:"Long waves", p:60 }, { id:"h3", n:"Top bun", p:70 },
+        { id:"h4", n:"Curls", p:80 }, { id:"h5", n:"Ponytail", p:75 }
+      ],
+      outfit:[
+        { id:"o1", n:"Hoodie", p:0 }, { id:"o2", n:"Scrubs", p:80 }, { id:"o3", n:"White coat", p:120 }, { id:"o4", n:"Sweater", p:70 }
+      ],
+      acc:[
+        { id:"", n:"None", p:0 }, { id:"a1", n:"Glasses", p:50 }, { id:"a2", n:"Stethoscope", p:90 },
+        { id:"a3", n:"Cap", p:60 }, { id:"a4", n:"Headphones", p:65 }
+      ],
+      skin:[
+        { id:"#f7d9bd", n:"Porcelain" }, { id:"#f0c9a4", n:"Warm" }, { id:"#dca97b", n:"Tan" }, { id:"#b8825c", n:"Bronze" }, { id:"#8a5a3b", n:"Deep" }
+      ],
+      hairC:[
+        { id:"#2b2b2b", n:"Black" }, { id:"#5a3b23", n:"Brown" }, { id:"#c99a4b", n:"Blonde" }, { id:"#8e3b46", n:"Auburn" }, { id:"#6b6f7a", n:"Ash" }
+      ],
+      outfitC:[
+        { id:"#4a63e7", n:"Galaxy blue" }, { id:"#0f9d76", n:"Scrub green" }, { id:"#d9a93f", n:"Gold" }, { id:"#b1548f", n:"Plum" }, { id:"#2e3a5c", n:"Navy" }
+      ]
+    };
+
+    /* ---------- pomodoro ---------- */
+    var POMO = { focus:25 * 60, short:5 * 60, long:15 * 60 };
+    var pomo = { mode:"focus", dur:POMO.focus, endAt:0, running:false, sessions:0, breakLong:false };
+    var pomoRestored = false;
+    function pomoLoad(){
+      var m = hubMeta(), p = m.pomo;
+      if(pomoRestored) return; pomoRestored = true;
+      if(p) pomo.sessions = +p.sessions || 0;
+      if(p && p.running && +p.endAt > 0){
+        pomo.mode = p.mode === "break" ? "break" : "focus";
+        pomo.dur = Math.max(60, +p.dur || POMO.focus);
+        pomo.endAt = +p.endAt;
+        pomo.running = true;
+        if(Date.now() >= pomo.endAt) pomoFinish(true);
+      }
+    }
+    function pomoSave(){
+      var m = hubMeta();
+      m.pomo = { running:pomo.running, endAt:pomo.endAt, dur:pomo.dur, mode:pomo.mode, sessions:pomo.sessions };
+      setMeta(m);
+    }
+    function pomoStart(mode, dur){
+      pomo.mode = mode || "focus";
+      pomo.dur = Math.max(60, dur || (pomo.mode === "focus" ? POMO.focus : POMO.short));
+      pomo.endAt = Date.now() + pomo.dur * 1000;
+      pomo.running = true;
+      pomoSave(); pomoTick();
+    }
+    function pomoStop(){ pomo.running = false; pomo.endAt = 0; pomoSave(); pomoTick(); }
+    function pomoReset(){ pomo.running = false; pomo.endAt = 0;
+      pomo.dur = pomo.mode === "focus" ? POMO.focus : POMO.short; pomoSave(); pomoTick(); }
+    var lastAward = 0;
+    function pomoFinish(){
+      if(Date.now() - lastAward < 5000) return;
+      lastAward = Date.now();
+      var wasFocus = pomo.mode === "focus";
+      var mins = Math.round(pomo.dur / 60);
+      pomo.running = false; pomo.endAt = 0;
+      if(wasFocus){
+        pomo.sessions++;
+        studyMinutes(mins);
+        coinsAdd(mins + (mins >= 25 ? 5 : 0));
+        pomo.mode = "break"; pomo.dur = (pomo.sessions % 4 === 0) ? POMO.long : POMO.short;
+        try{ if(typeof cheerSfx === "function") cheerSfx("goal"); }catch(e){}
+      } else {
+        coinsAdd(2);
+        pomo.mode = "focus"; pomo.dur = POMO.focus;
+        try{ if(typeof spaceSfx === "function") spaceSfx("ping"); }catch(e){}
+      }
+      pomoSave(); refreshHub(); pomoTick();
+    }
+    function pomoLeft(){ return Math.max(0, Math.ceil((pomo.endAt - Date.now()) / 1000)); }
+    var RING = 2 * Math.PI * 42;
+    function pomoTick(){
+      if(pomo.running && Date.now() >= pomo.endAt) pomoFinish();
+      var t = $("#pomoTime"), ring = $("#pomoRing"), go = $("#pomoGo"), note = $("#pomoNote");
+      if(!t) return;
+      var left = pomo.running ? pomoLeft() : Math.round(pomo.dur);
+      t.textContent = fmtClock(left);
+      if(ring){
+        var pct = pomo.dur ? Math.min(1, left / pomo.dur) : 0;
+        ring.setAttribute("stroke-dashoffset", String(RING * (1 - pct)));
+        ring.setAttribute("stroke", pomo.mode === "focus" ? "#d9a93f" : "#4ec9a0");
+      }
+      if(go) go.textContent = pomo.running ? "Pause" : (pomo.mode === "focus" ? "Start focus" : "Start break");
+      if(note) note.textContent = pomo.mode === "focus"
+        ? (pomo.running ? "Focus time — the orbit waits for you." : "Coins land when the focus round finishes.")
+        : "Break time — stand up, drink water, look far away.";
+    }
+    setInterval(pomoTick, 500);
+
+    /* ---------- daily league ---------- */
+    var lb = { top:[], rank:0, unsub:null, lastPub:0, lastScore:0, day:"", uid:"" };
+    function visibleName(){ try{ return displayName() || getMeta().user || "Student"; }catch(e){ return getMeta().user || "Student"; } }
+    function lbPublish(force){
+      if(!sy.user || !sy.db || !sy.M || !sy.M.fs) return;
+      var now = Date.now(), sc = dayScore(), dk = dayKey();
+      if(!force && now - lb.lastPub < 45000) return;
+      if(!force && sc <= lb.lastScore) return;
+      lb.lastPub = now; lb.lastScore = sc;
+      var F = sy.M.fs;
+      try{
+        F.setDoc(F.doc(sy.db, "leaderboard", dk, "players", sy.user.uid), {
+          uid:sy.user.uid, name:visibleName(), photo:sy.user.photoURL || "",
+          score:sc, minutes:todayStats().min, at:now
+        }, { merge:true }).catch(function(){});
+      }catch(e){}
+    }
+    function lbUnwatch(){ if(lb.unsub){ try{ lb.unsub(); }catch(e){} lb.unsub = null; } }
+    function lbWatch(){
+      if(!sy.user || !sy.db || !sy.M || !sy.M.fs) return;
+      lbUnwatch();
+      var F = sy.M.fs, dk = dayKey(), mine = sy.user.uid;
+      try{
+        lb.unsub = F.onSnapshot(F.collection(sy.db, "leaderboard", dk, "players"), function(snap){
+          var rows = [];
+          snap.forEach(function(d){ var v = d.data() || {}; rows.push({ uid:d.id, name:v.name || "Student", photo:v.photo || "", score:+v.score || 0, minutes:+v.minutes || 0 }); });
+          rows.sort(function(a, b){ return b.score - a.score; });
+          lb.top = rows.slice(0, 20); lb.rank = 0;
+          for(var i = 0; i < lb.top.length; i++){ if(lb.top[i].uid === mine){ lb.rank = i + 1; break; } }
+          refreshHub();
+          var body = document.getElementById("leagueBody"); if(body) renderLeague();
+        }, function(){ lb.top = []; refreshHub(); });
+      }catch(e){}
+    }
+    function leagueCard(){
+      var m = hubMeta();
+      return el("div", {}, [
+        el("div", {class:"hub-row"}, [
+          el("div", {class:"hub-big"}, [String(dayScore())]),
+          el("div", {class:"small muted"}, ["today's points · " + todayStats().min + " min studied · " + todayStats().right + " correct"])
+        ]),
+        !sy.user ? el("p", {class:"small muted"}, ["Sign in with Google to appear on today's league. Your local score still counts for you."]) : null
+      ]);
+    }
+    var leagueUnsub = null;
+
+    /* ---------- live study rooms ---------- */
+    var room = { code:"", unsubP:null, unsubD:null, hb:0, members:[], doc:null };
+    function roomCode(){
+      var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+      for(var i = 0; i < 5; i++) s += A.charAt(Math.floor(Math.random() * A.length));
+      return s;
+    }
+    function roomLeave(silent){
+      if(room.code && sy.user && sy.db && sy.M && sy.M.fs){
+        try{ sy.M.fs.deleteDoc(sy.M.fs.doc(sy.db, "rooms", room.code, "people", sy.user.uid)).catch(function(){}); }catch(e){}
+      }
+      if(room.unsubP){ try{ room.unsubP(); }catch(e){} }
+      if(room.unsubD){ try{ room.unsubD(); }catch(e){} }
+      clearInterval(room.hb);
+      room = { code:"", unsubP:null, unsubD:null, hb:0, members:[], doc:null };
+      var b = document.getElementById("roomBody"); if(b) renderRoom();
+      if(!silent) refreshHub();
+    }
+    function roomTouch(){
+      if(!room.code || !sy.user || !sy.db || !sy.M || !sy.M.fs) return;
+      try{
+        sy.M.fs.setDoc(sy.M.fs.doc(sy.db, "rooms", room.code, "people", sy.user.uid), {
+          uid:sy.user.uid, name:visibleName(), photo:sy.user.photoURL || "", at:Date.now()
+        }, { merge:true }).catch(function(){});
+      }catch(e){}
+    }
+    function roomOpen(code){
+      if(!sy.user || !sy.db || !sy.M || !sy.M.fs){ window.alert("Sign in with Google to study together live."); return; }
+      var F = sy.M.fs;
+      code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      if(!code){ window.alert("Type the room code your friend shared."); return; }
+      F.getDoc(F.doc(sy.db, "rooms", code)).then(function(snap){
+        if(!snap.exists()){ window.alert("No live room with that code. Ask your friend for the code again."); return; }
+        roomLeave(true);
+        room.code = code;
+        roomTouch();
+        room.hb = setInterval(roomTouch, 20000);
+        room.unsubD = F.onSnapshot(F.doc(sy.db, "rooms", code), function(d){ room.doc = d.data() || {}; renderRoom(); }, function(){});
+        room.unsubP = F.onSnapshot(F.collection(sy.db, "rooms", code, "people"), function(s){ renderPeople(s); }, function(){});
+        renderRoom(); refreshHub();
+      }).catch(function(){ window.alert("Couldn't open that room. Check your connection and try again."); });
+    }
+    function roomCreate(){
+      if(!sy.user || !sy.db || !sy.M || !sy.M.fs){ window.alert("Sign in with Google to study together live."); return; }
+      var code = roomCode(), F = sy.M.fs;
+      F.setDoc(F.doc(sy.db, "rooms", code), {
+        host:sy.user.uid, hostName:visibleName(), createdAt:Date.now(), startedAt:0, dur:1500
+      }).then(function(){ roomOpen(code); }).catch(function(){ window.alert("Couldn't create a room right now."); });
+    }
+    function renderPeople(snap){
+      var now = Date.now(); room.members = [];
+      snap.forEach(function(d){ var v = d.data() || {}; if(now - (+v.at || 0) < 70000) room.members.push({ uid:d.id, name:v.name || "Student", photo:v.photo || "" }); });
+      renderRoom(); refreshHub();
+    }
+    var roomTimerInt = null;
+    function roomLeft(){
+      var d = room.doc || {};
+      if(!d.startedAt || !d.dur) return null;
+      return Math.max(0, Math.ceil(d.dur - (Date.now() - d.startedAt) / 1000));
+    }
+    setInterval(function(){ var t = document.getElementById("roomClock"); if(t && room.code){ var l = roomLeft(); t.textContent = l === null ? "Not started" : fmtClock(l); } }, 500);
+
+    /* ---------- modals ---------- */
+    function hubModal(id, title){
+      if(document.getElementById(id)) return document.getElementById(id);
+      var ov = el("div", { class:"modal", id:id, role:"dialog", "aria-modal":"true" }, [
+        el("div", { class:"modal-box hub-modal" }, [
+          el("div", { class:"modal-head" }, [ el("h3", { style:"margin:0;" }, [title || ""]), el("button", { type:"button", class:"btn ghost small-btn", "aria-label":"Close", onclick:function(){ ov.remove(); } }, ["✕"]) ]),
+          el("div", { class:"hub-body", id:id.replace(/Modal$/, "") + "Body" })
+        ])
+      ]);
+      ov.addEventListener("click", function(e){ if(e.target === ov) ov.remove(); });
+      document.body.appendChild(ov);
+      return ov;
+    }
+
+    function renderLeague(){
+      var body = document.getElementById("leagueBody"); if(!body) return;
+      body.innerHTML = "";
+      body.appendChild(leagueCard());
+      if(!sy.user){
+        body.appendChild(el("div", {class:"btn-row"}, [syGoogleBtn("Sign in and join today's league")]));
+      }
+      var wrap = el("div", {class:"lb-list"});
+      if(!lb.top.length){
+        wrap.appendChild(el("p", {class:"small muted"}, [sy.user ? "No scores yet today — your first focus round puts you on the board." : "Scores appear here once you sign in."]));
+      } else {
+        lb.top.forEach(function(r, i){
+          wrap.appendChild(el("div", {class:"lb-row" + (sy.user && r.uid === sy.user.uid ? " me" : "")}, [
+            el("span", {class:"lb-pos"}, [String(i + 1)]),
+            el("span", {class:"lb-name", dir:"auto"}, [r.name]),
+            el("span", {class:"lb-min small muted"}, [r.minutes + " min"]),
+            el("span", {class:"lb-score"}, [String(r.score)])
+          ]));
+        });
+      }
+      body.appendChild(wrap);
+      body.appendChild(el("p", {class:"small muted"}, ["Points = study minutes + 2 per correct answer, counted once per question. Resets at midnight."]));
+    }
+
+    function renderRoom(){
+      var body = document.getElementById("roomBody"); if(!body) return;
+      body.innerHTML = "";
+      if(!room.code){
+        body.appendChild(el("p", {class:"small muted"}, ["Study with a friend in real time: share a code and see who is in the room and how long is left on the shared timer."]));
+        var inp = el("input", {type:"text", class:"hub-input", maxlength:"6", placeholder:"Room code", style:"text-transform:uppercase;letter-spacing:.18em;"});
+        body.appendChild(el("div", {class:"hub-row"}, [ inp,
+          el("button", {type:"button", class:"btn", onclick:function(){ roomOpen(inp.value); }}, ["Join"])
+        ]));
+        body.appendChild(el("div", {class:"btn-row"}, [ el("button", {type:"button", class:"btn secondary", onclick:roomCreate}, ["Create a room"]), sy.user ? null : syGoogleBtn("Sign in to study live") ]));
+        return;
+      }
+      body.appendChild(el("div", {class:"hub-row"}, [
+        el("div", {}, [ el("div", {class:"small muted"}, ["Room code"]), el("div", {class:"room-code"}, [room.code]) ]),
+        el("div", {style:"text-align:right;"}, [ el("div", {class:"small muted"}, ["Shared timer"]), el("div", {class:"room-clock", id:"roomClock"}, [ (function(){ var l = roomLeft(); return l === null ? "Not started" : fmtClock(l); })() ]) ])
+      ]));
+      var actions = el("div", {class:"btn-row"});
+      actions.appendChild(el("button", {type:"button", class:"btn small-btn", onclick:function(){
+        if(!room.doc) return;
+        try{ sy.M.fs.updateDoc(sy.M.fs.doc(sy.db, "rooms", room.code), { startedAt:Date.now(), dur:1500 }).catch(function(){}); }catch(e){}
+      }}, ["▶ Start 25 min"]));
+      actions.appendChild(el("button", {type:"button", class:"btn secondary small-btn", onclick:function(){
+        if(!room.doc) return;
+        try{ sy.M.fs.updateDoc(sy.M.fs.doc(sy.db, "rooms", room.code), { startedAt:0, dur:1500 }).catch(function(){}); }catch(e){}
+      }}, ["⏸ Reset"]));
+      actions.appendChild(el("button", {type:"button", class:"btn ghost small-btn", onclick:function(){ navigator.clipboard && navigator.clipboard.writeText(room.code); roomLeave(); }}, ["Leave"]));
+      body.appendChild(actions);
+      body.appendChild(el("div", {class:"report-sub", style:"margin-top:14px;"}, ["In the room (" + room.members.length + ")"]));
+      var list = el("div", {class:"room-people"});
+      if(!room.members.length) list.appendChild(el("p", {class:"small muted"}, ["Waiting for you to be listed…"]));
+      room.members.forEach(function(p){
+        list.appendChild(el("div", {class:"room-person"}, [
+          el("span", {class:"room-dot"}), el("span", {dir:"auto"}, [p.name + (sy.user && p.uid === sy.user.uid ? " (you)" : "")])
+        ]));
+      });
+      body.appendChild(list);
+    }
+
+    function equip(kind, id, price){
+      var m = hubMeta();
+      if(price > 0 && m.owned.indexOf(id) < 0){
+        if(m.coins < price){ window.alert("You need " + (price - m.coins) + " more coins for that."); return; }
+        if(!window.confirm("Buy this for " + price + " coins?")) return;
+        m.coins -= price; m.owned.push(id);
+      }
+      if(kind === "hair") m.av.hair = id;
+      else if(kind === "outfit") m.av.outfit = id;
+      else if(kind === "acc") m.av.acc = id;
+      else if(kind === "skin") m.av.skin = id;
+      else if(kind === "hairC") m.av.hairC = id;
+      else if(kind === "outfitC") m.av.outfitC = id;
+      setMeta(m); refreshAvatars(); renderShop(); refreshHub();
+    }
+    function renderShop(){
+      var body = document.getElementById("shopBody"); if(!body) return;
+      var m = hubMeta();
+      body.innerHTML = "";
+      body.appendChild(el("div", {class:"shop-top"}, [
+        el("div", {class:"shop-preview", html:chibiAvatar(m)}),
+        el("div", {}, [
+          el("div", {class:"hub-big"}, ["🪙 " + m.coins]),
+          el("div", {class:"small muted"}, ["Coins are earned by finishing focus rounds and breaks. Spend them on new layers."]),
+          m.avatar ? el("button", {type:"button", class:"btn secondary small-btn", style:"margin-top:8px;", onclick:function(){ var mm = hubMeta(); mm.avatar = ""; setMeta(mm); try{ idbDel("avatar"); }catch(e){} refreshAvatars(); renderShop(); }}, ["Use my chibi instead of my photo"]) : null
+        ])
+      ]));
+      body.appendChild(el("div", {class:"report-sub"}, ["Colours"]));
+      [ ["skin", "Skin", SHOP.skin, "skin"], ["hairC", "Hair colour", SHOP.hairC, "hairC"], ["outfitC", "Outfit colour", SHOP.outfitC, "outfitC"] ].forEach(function(g){
+        var row = el("div", {class:"sw-row"});
+        g[2].forEach(function(c){
+          var on = (g[0] === "skin" ? m.av.skin : (g[0] === "hairC" ? m.av.hairC : m.av.outfitC)) === c.id;
+          row.appendChild(el("button", {type:"button", class:"sw" + (on ? " on" : ""), title:c.n, style:"background:" + c.id + ";", onclick:function(){ equip(g[3], c.id, 0); }}, []));
+        });
+        body.appendChild(el("div", {class:"small", style:"margin:8px 0 2px;font-weight:700;"}, [g[1]]));
+        body.appendChild(row);
+      });
+      [ ["hair", "Hair", SHOP.hair], ["outfit", "Outfit", SHOP.outfit], ["acc", "Accessories", SHOP.acc] ].forEach(function(g){
+        body.appendChild(el("div", {class:"report-sub"}, [g[1]]));
+        var grid = el("div", {class:"shop-grid"});
+        g[2].forEach(function(it){
+          var owned = it.p === 0 || m.owned.indexOf(it.id) >= 0;
+          var on = (g[0] === "hair" ? m.av.hair : g[0] === "outfit" ? m.av.outfit : m.av.acc) === it.id;
+          var preview = { skin:m.av.skin, hairC:m.av.hairC, outfitC:m.av.outfitC };
+          if(g[0] === "hair") preview.hair = it.id; else preview.hair = m.av.hair;
+          if(g[0] === "outfit") preview.outfit = it.id; else preview.outfit = m.av.outfit;
+          if(g[0] === "acc") preview.acc = it.id; else preview.acc = m.av.acc;
+          grid.appendChild(el("button", {type:"button", class:"shop-item" + (on ? " on" : ""), onclick:function(){ equip(g[0], it.id, it.p); }}, [
+            el("span", {class:"shop-thumb", html:chibiSVG(preview)}),
+            el("span", {class:"shop-name"}, [it.n]),
+            el("span", {class:"shop-price"}, [owned ? (on ? "✓ Wearing" : "Owned") : "🪙 " + it.p])
+          ]));
+        });
+        body.appendChild(grid);
+      });
+    }
+
+    /* ---------- home card ---------- */
+    function buildHub(){
+      if(document.getElementById("mannonHub")) return;
+      var anchor = $("#welcomeCard");
+      if(!anchor || !anchor.parentNode) return;
+      var card = el("div", {class:"card hub-card", id:"mannonHub"}, [
+        el("div", {class:"hub-top"}, [
+          el("button", {type:"button", class:"hub-ava", id:"hubAva", "data-avatar":"1", title:"Avatar & shop", onclick:openShop}, []),
+          el("div", {class:"hub-id"}, [
+            el("span", {class:"eyebrow"}, ["Study orbit"]),
+            el("h3", {}, ["Focus · friends · league"]),
+            el("div", {class:"hub-pills"}, [
+              el("span", {class:"hub-pill"}, ["🪙 ", el("b", {id:"hubCoins"}, ["0"]), " coins"]),
+              el("span", {class:"hub-pill"}, ["🔥 ", el("b", {id:"hubToday"}, ["0"]), " min today"]),
+              el("span", {class:"hub-pill", id:"hubRankPill"}, ["🏅 ", el("b", {id:"hubRank"}, ["—"])])
+            ])
+          ])
+        ]),
+        el("div", {class:"pomo"}, [
+          el("div", {class:"pomo-ring"}, [
+            el("div", {html:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle id="pomoRing" cx="50" cy="50" r="42" fill="none" stroke="#d9a93f" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg>'}),
+            el("div", {class:"pomo-time", id:"pomoTime"}, ["25:00"])
+          ]),
+          el("div", {class:"pomo-side"}, [
+            el("div", {class:"chip-row"}, [
+              el("button", {type:"button", class:"chip", onclick:function(){ pomoStop(); pomo.mode = "focus"; pomo.dur = POMO.focus; pomoTick(); }}, ["25 focus"]),
+              el("button", {type:"button", class:"chip", onclick:function(){ pomoStop(); pomo.mode = "focus"; pomo.dur = 50 * 60; pomoTick(); }}, ["50 focus"]),
+              el("button", {type:"button", class:"chip", onclick:function(){ pomoStop(); pomo.mode = "break"; pomo.dur = POMO.short; pomoTick(); }}, ["5 break"])
+            ]),
+            el("div", {class:"btn-row"}, [
+              el("button", {type:"button", class:"btn small-btn", id:"pomoGo", onclick:function(){ if(pomo.running) pomoStop(); else pomoStart(pomo.mode, pomo.dur); }}, ["Start focus"]),
+              el("button", {type:"button", class:"btn ghost small-btn", onclick:pomoReset}, ["Reset"])
+            ]),
+            el("div", {class:"small muted", id:"pomoNote"}, ["Coins land when the focus round finishes."])
+          ])
+        ]),
+        el("div", {class:"btn-row"}, [
+          el("button", {type:"button", class:"btn secondary small-btn", onclick:openRoom}, ["👥 Live study room"]),
+          el("button", {type:"button", class:"btn secondary small-btn", onclick:openLeague}, ["🏆 Today's league"]),
+          el("button", {type:"button", class:"btn secondary small-btn", onclick:openShop}, ["🎨 Avatar & shop"])
+        ])
+      ]);
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+      refreshHub(); refreshAvatars(); pomoTick();
+    }
+    function refreshHub(){
+      var m = hubMeta(), t = todayStats();
+      var c = $("#hubCoins"), d = $("#hubToday"), r = $("#hubRank");
+      if(c) c.textContent = String(m.coins || 0);
+      if(d) d.textContent = String(t.min);
+      if(r) r.textContent = lb.rank ? "#" + lb.rank : (sy.user ? "—" : "sign in");
+      var av = $("#hubAva"); if(av) avatarFill(av);
+    }
+    function openShop(){ hubModal("shopModal", "🎨 Avatar & shop"); renderShop(); }
+    function openLeague(){ hubModal("leagueModal", "🏆 Today's league"); renderLeague(); lbPublish(true); }
+    function openRoom(){ hubModal("roomModal", "👥 Live study room"); renderRoom(); }
+
+    /* ---------- wiring ---------- */
+    document.addEventListener("DOMContentLoaded", buildHub);
+    if(document.readyState !== "loading") buildHub(); else setTimeout(buildHub, 60);
+    setTimeout(buildHub, 400);
+    pomoLoad();
+    setInterval(function(){
+      refreshHub();
+      if(lb.day !== dayKey()){ lb.day = dayKey(); lb.lastScore = 0; lb.lastPub = 0; }
+      lbPublish(false);
+      var uid = (sy.user && sy.user.uid) || "";
+      if(uid !== lb.uid){ lb.uid = uid; if(uid){ lbWatch(); lbPublish(true); } else { lbUnwatch(); lb.top = []; lb.rank = 0; } }
+    }, 3000);
+    window.addEventListener("pagehide", function(){ lbPublish(true); pomoSave(); });
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") lbPublish(true); });
+  })();
 
 })();
 
